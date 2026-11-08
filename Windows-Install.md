@@ -108,7 +108,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 `
 | `-NoLaunch` | 安装完成后不启动服务 |
 | `-NoPath` | 不修改用户 PATH |
 | `-SkipDeps` | 跳过 `npm` 依赖安装 |
-| `-Force` | 下载失败时仍尝试覆盖，或强制更新 |
+| `-Force` | 下载失败时不回退到已有安装，直接报错 |
 | `-Proxy <url>` | 下载 Node.js / GitHub 时使用代理 |
 
 ## 卸载
