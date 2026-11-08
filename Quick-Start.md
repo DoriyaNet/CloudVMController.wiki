@@ -1,6 +1,6 @@
 # 快速开始
 
-Windows 用户可以直接使用 [Windows 一键安装](Windows-Install)；下面是不使用安装脚本的手动步骤。
+Windows 用户可以直接使用 [Windows 一键安装](Windows-Install)，Linux 用户使用 [Linux 一键安装](Linux-Install)；下面是不使用安装脚本的手动步骤。
 
 ## 环境要求
 

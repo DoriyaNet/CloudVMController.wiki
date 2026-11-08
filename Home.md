@@ -43,6 +43,7 @@ npm start
 | --- | --- |
 | [快速开始](Quick-Start) | 安装、首次连接、凭据导入与基础配置 |
 | [Windows 一键安装](Windows-Install) | 安装脚本、cloudvm 命令、更新与卸载 |
+| [Linux 一键安装](Linux-Install) | 安装脚本、cloudvm 命令、更新与 WSL |
 | [Linode](Linode) | 令牌权限、多令牌管理、实例创建、IP 交换与换新 |
 | [Oracle Cloud](Oracle-Cloud) | API 密钥、IAM 策略、实例创建、监控、备份、串口与终止 |
 | [使用指南](Usage) | 开关机、SOCKS 代理与多账户路由 |

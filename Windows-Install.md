@@ -2,6 +2,8 @@
 
 安装脚本适用于 Windows 10 / 11 与 PowerShell 5.1+，默认安装到当前用户目录，不需要管理员权限。
 
+Linux / WSL 用户请使用 [Linux 一键安装](Linux-Install)。
+
 ## 从仓库安装
 
 在仓库根目录执行：

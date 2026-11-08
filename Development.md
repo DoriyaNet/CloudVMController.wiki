@@ -58,10 +58,17 @@ npm test
 │   ├── linode.js               # Linode API 客户端、分页与 SOCKS 代理
 │   ├── oracle.js               # OCI 签名、Compute、Monitoring、备份与串口客户端
 │   └── settings-store.js       # 多令牌、OCI 账户、代理和本地加密存储
+├── scripts/
+│   ├── cloudvm.ps1             # Windows cloudvm 快捷指令
+│   └── cloudvm.sh              # Linux cloudvm 快捷指令
 ├── tests/
 │   ├── app.test.js             # Node 内置测试
 │   └── helpers/                # 模拟 Linode API、OCI API 与 SOCKS5 服务
 ├── data/                       # 运行时生成，已忽略：settings.json 与 .key
+├── install.ps1                 # Windows 一键安装
+├── install.cmd                 # Windows 双击安装入口
+├── install.sh                  # Linux 一键安装
+├── .gitattributes
 ├── .env.example
 ├── package-lock.json
 └── package.json
