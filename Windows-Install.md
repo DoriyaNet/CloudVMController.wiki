@@ -70,6 +70,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "iwr https://raw.githubus
 
 `cloudvm update` 会重新安装依赖，并在更新前停止服务、更新后自动重启。
 
+如果服务正在运行但不是由 `cloudvm` 启动，`cloudvm update` 会拒绝执行；请先手动停止该进程，避免覆盖正在使用的文件。
+
 `cloudvm update-script` 只更新已经安装的 `cloudvm.ps1` 和 `install.ps1`，不会修改应用文件。它适合在不更新软件的情况下获取最新命令功能。
 
 如果 GitHub 下载需要代理，可以使用：
