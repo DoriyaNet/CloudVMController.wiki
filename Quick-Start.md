@@ -1,5 +1,7 @@
 # 快速开始
 
+Windows 用户可以直接使用 [Windows 一键安装](Windows-Install)；下面是不使用安装脚本的手动步骤。
+
 ## 环境要求
 
 - Node.js 20 或更高版本。

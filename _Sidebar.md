@@ -2,6 +2,7 @@
 
 - [首页](Home)
 - [快速开始](Quick-Start)
+- [Windows 一键安装](Windows-Install)
 - [Linode](Linode)
 - [Oracle Cloud](Oracle-Cloud)
 - [使用指南](Usage)
