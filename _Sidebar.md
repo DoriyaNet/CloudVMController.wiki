@@ -4,6 +4,7 @@
 - [快速开始](Quick-Start)
 - [Windows 一键安装](Windows-Install)
 - [Linux 一键安装](Linux-Install)
+- [创建 GitHub App](GitHub-App)
 - [Linode](Linode)
 - [Oracle Cloud](Oracle-Cloud)
 - [使用指南](Usage)

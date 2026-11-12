@@ -10,12 +10,12 @@
 bash install.sh
 ```
 
-安装完成后会注册 `cloudvm` 快捷指令，并默认启动服务、尝试打开浏览器。无图形界面的服务器会直接打印访问地址。
+安装完成后会注册 `cloudvm` 快捷指令，默认启动服务，但**不会自动打开浏览器**。在终端执行 `cloudvm` 会进入全屏 TUI 菜单。远程服务器建议继续阅读 [创建 GitHub App](GitHub-App)。
 
 如果希望安装但不立即启动：
 
 ```bash
-bash install.sh --no-launch
+bash install.sh --no-start
 ```
 
 ## 从 GitHub 一键安装
@@ -36,27 +36,28 @@ curl -fsSL https://raw.githubusercontent.com/DoriyaNet/CloudVMController/main/in
 - 执行 `npm ci`，失败时回退到 `npm install`。
 - 创建 `cloudvm` 快捷指令并加入用户 PATH。
 - 写入本地配置，记录安装目录、Node 路径和更新模式。
-- 默认启动服务并尝试打开 <http://127.0.0.1:4173>。
+- 在安装目录创建 `.env`；如果文件缺失或为空，后续启动服务或运行 `cloudvm` 时会自动补建。
+- 默认启动服务，但不打开浏览器；需要时手动执行 `cloudvm open`。
 
 ## 快捷指令
 
 | 命令 | 作用 |
 | --- | --- |
-| `cloudvm` | 启动服务并打开浏览器 |
-| `cloudvm start` | 同 `cloudvm`，可加 `--no-open` 不打开浏览器 |
+| `cloudvm` | 进入全屏 TUI 菜单 |
+| `cloudvm menu` / `cloudvm tui` | 进入 TUI 菜单 |
+| `cloudvm start` | 启动服务（不打开浏览器） |
 | `cloudvm stop` | 停止由 `cloudvm` 启动的服务 |
 | `cloudvm restart` | 重启服务 |
 | `cloudvm status` | 查看运行状态、PID 和版本 |
-| `cloudvm open` | 打开 Web 界面 |
+| `cloudvm open` | 手动打开 Web 界面（桌面环境） |
 | `cloudvm logs` | 查看日志，`--tail N` 指定行数，`--follow` 持续输出 |
-| `cloudvm update` | 更新软件并重新安装依赖 |
-| `cloudvm update-script` | 从 GitHub 更新 `cloudvm` 脚本 |
+| `cloudvm env list/get/set/unset` | 查看或修改 `.env` |
+| `cloudvm update` | 更新软件、启动脚本并重新安装依赖 |
 | `cloudvm version` | 查看应用与脚本版本 |
 | `cloudvm help` | 显示帮助 |
 
 常用选项：
 
-- `--no-open`：启动或重启后不打开浏览器。
 - `--no-restart`：更新完成后不自动重启服务。
 - `--force`：更新时强制覆盖本地修改；会丢弃安装目录中的未提交改动。
 - `--proxy <url>`：GitHub 下载代理，例如 `http://127.0.0.1:7890`。
@@ -72,7 +73,7 @@ curl -fsSL https://raw.githubusercontent.com/DoriyaNet/CloudVMController/main/in
 
 如果服务正在运行但不是由 `cloudvm` 启动，`cloudvm update` 会拒绝执行；请先手动停止该进程。
 
-`cloudvm update-script` 只更新已经安装的 `cloudvm.sh` 和 `install.sh`，不会修改应用文件。
+菜单中的「更新软件（含脚本）」会同时同步启动脚本。`cloudvm update-script` 仅作为单独修复 `cloudvm.sh` / `install.sh` 的高级命令保留。
 
 如果 GitHub 下载需要代理，可以使用：
 
@@ -94,6 +95,7 @@ cloudvm update --proxy http://127.0.0.1:7890
 | `~/.local/share/cloudvmcontroller/run/cloudvm.pid` | 由 `cloudvm` 启动的进程 PID |
 | `~/.local/share/cloudvmcontroller/runtime` | 需要时下载的便携版 Node.js |
 | `~/.local/share/cloudvmcontroller/install.sh` | 安装脚本副本 |
+| `~/.local/share/cloudvmcontroller/app/.env` | 环境变量文件；安装时创建 |
 
 从仓库安装时，应用数据仍保存在仓库的 `data/` 目录。
 
@@ -102,7 +104,7 @@ cloudvm update --proxy http://127.0.0.1:7890
 ```bash
 bash install.sh \
   --install-dir "$HOME/apps/CloudVMController" \
-  --no-launch \
+  --no-start \
   --no-path
 ```
 
@@ -111,11 +113,12 @@ bash install.sh \
 | `-d, --install-dir <path>` | 自定义安装目录 |
 | `--branch <name>` | Git 分支，默认 `main` |
 | `--repo <owner/repo>` | GitHub 仓库 |
-| `--no-launch` | 安装完成后不启动服务 |
+| `--no-start` | 安装完成后不启动服务（`--no-launch` 仍兼容） |
 | `--no-path` | 不修改 `.profile` / `.bashrc` / `.zshrc` |
 | `--skip-deps` | 跳过 `npm` 依赖安装 |
 | `--force` | 下载失败时不回退到已有安装，直接报错 |
 | `--proxy <url>` | 下载 Node.js / GitHub 时使用代理 |
+| `--env KEY=VALUE` | 安装时写入或覆盖 `.env`，可重复；`-e` 同义 |
 
 ## 运行方式
 
@@ -125,7 +128,7 @@ bash install.sh \
 
 ## WSL
 
-在 WSL 中可以直接使用同一安装脚本。脚本会安装 Linux 版 Node.js，而不是使用 Windows 的 Node.js。安装 `wslview` 后，`cloudvm` 会尝试用 Windows 默认浏览器打开界面；没有图形环境时会直接打印地址。
+在 WSL 中可以直接使用同一安装脚本。脚本会安装 Linux 版 Node.js，而不是使用 Windows 的 Node.js。TUI 菜单和启动服务不会自动打开浏览器；只有显式执行 `cloudvm open` 时才会尝试调用 `wslview` 或打印地址。
 
 ## 卸载
 
@@ -151,7 +154,7 @@ bash install.sh \
 
 **端口被占用**
 
-在应用目录的 `.env` 中修改 `PORT`，然后执行 `cloudvm restart`。
+运行 `cloudvm` 进入「环境变量管理 → 基础连接 → 端口 PORT」，或执行 `cloudvm env set PORT=8080`，然后执行 `cloudvm restart`。
 
 **更新提示存在未提交的修改**
 
@@ -165,6 +168,7 @@ bash install.sh \
 
 - Windows 安装：[Windows 一键安装](Windows-Install)
 - 首次连接与凭据配置：[快速开始](Quick-Start)
+- GitHub App 创建与保险库配置：[创建 GitHub App](GitHub-App)
 - 环境变量与数据目录：[配置](Configuration)
 - 安全说明：[安全说明](Security)
 - 常见问题：[常见问题](FAQ)

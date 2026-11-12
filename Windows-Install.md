@@ -12,12 +12,12 @@ Linux / WSL 用户请使用 [Linux 一键安装](Linux-Install)。
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-也可以直接双击 `install.cmd`。安装完成后会注册 `cloudvm` 快捷指令，并默认启动服务、打开浏览器。
+也可以直接双击 `install.cmd`。安装完成后会注册 `cloudvm` 快捷指令，默认启动服务，但**不会自动打开浏览器**。远程服务器建议继续阅读 [创建 GitHub App](GitHub-App)。
 
 如果希望安装但不立即启动：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -NoLaunch
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -NoStart
 ```
 
 ## 从 GitHub 一键安装
@@ -38,27 +38,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "iwr https://raw.githubus
 - 执行 `npm ci`，失败时回退到 `npm install`。
 - 创建 `cloudvm` 快捷指令并写入用户 PATH。
 - 写入本地配置，记录安装目录、Node 路径和更新模式。
-- 默认启动服务并打开 <http://127.0.0.1:4173>。
+- 在安装目录创建 `.env`；如果文件缺失或为空，后续启动服务或运行 `cloudvm` 时会自动补建。
+- 默认启动服务，但不打开浏览器；需要时手动执行 `cloudvm open`。
 
 ## 快捷指令
 
 | 命令 | 作用 |
 | --- | --- |
-| `cloudvm` | 启动服务并打开浏览器 |
-| `cloudvm start` | 同 `cloudvm`，可加 `-NoOpen` 不打开浏览器 |
+| `cloudvm` | 进入全屏 TUI 菜单 |
+| `cloudvm menu` / `cloudvm tui` | 进入 TUI 菜单 |
+| `cloudvm start` | 启动服务（不打开浏览器） |
 | `cloudvm stop` | 停止由 `cloudvm` 启动的服务 |
 | `cloudvm restart` | 重启服务 |
 | `cloudvm status` | 查看运行状态、PID 和版本 |
-| `cloudvm open` | 打开 Web 界面 |
+| `cloudvm open` | 手动打开 Web 界面（桌面环境） |
 | `cloudvm logs` | 查看日志，`-Tail N` 指定行数，`-Follow` 持续输出 |
-| `cloudvm update` | 更新软件并重新安装依赖 |
-| `cloudvm update-script` | 从 GitHub 更新 `cloudvm` 脚本 |
+| `cloudvm env list/get/set/unset` | 查看或修改 `.env` |
+| `cloudvm update` | 更新软件、启动脚本并重新安装依赖 |
 | `cloudvm version` | 查看应用与脚本版本 |
 | `cloudvm help` | 显示帮助 |
 
 常用选项：
 
-- `-NoOpen`：启动或重启后不打开浏览器。
 - `-NoRestart`：更新完成后不自动重启服务。
 - `-Force`：更新时强制覆盖本地修改；会丢弃安装目录中的未提交改动。
 - `-Proxy <url>`：GitHub 下载代理，例如 `http://127.0.0.1:7890`。
@@ -74,7 +75,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "iwr https://raw.githubus
 
 如果服务正在运行但不是由 `cloudvm` 启动，`cloudvm update` 会拒绝执行；请先手动停止该进程，避免覆盖正在使用的文件。
 
-`cloudvm update-script` 只更新已经安装的 `cloudvm.ps1` 和 `install.ps1`，不会修改应用文件。它适合在不更新软件的情况下获取最新命令功能。
+菜单中的「更新软件（含脚本）」会同时同步启动脚本。`cloudvm update-script` 仅作为单独修复 `cloudvm.ps1` / `install.ps1` 的高级命令保留。
 
 如果 GitHub 下载需要代理，可以使用：
 
@@ -94,6 +95,7 @@ cloudvm update -Proxy http://127.0.0.1:7890
 | `%LOCALAPPDATA%\CloudVMController\logs` | 服务 stdout / stderr 日志 |
 | `%LOCALAPPDATA%\CloudVMController\runtime` | 需要时下载的便携版 Node.js |
 | `%LOCALAPPDATA%\CloudVMController\cloudvm.pid` | 由 `cloudvm` 启动的进程 PID |
+| `%LOCALAPPDATA%\CloudVMController\app\.env` | 环境变量文件；安装时创建 |
 
 从仓库安装时，应用数据仍保存在仓库的 `data/` 目录。
 
@@ -102,18 +104,19 @@ cloudvm update -Proxy http://127.0.0.1:7890
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 `
   -InstallDir "D:\Apps\CloudVMController" `
-  -NoLaunch `
+  -NoStart `
   -NoPath
 ```
 
 | 选项 | 说明 |
 | --- | --- |
 | `-InstallDir <path>` | 自定义安装目录 |
-| `-NoLaunch` | 安装完成后不启动服务 |
+| `-NoStart` | 安装完成后不启动服务（`-NoLaunch` 仍兼容） |
 | `-NoPath` | 不修改用户 PATH |
 | `-SkipDeps` | 跳过 `npm` 依赖安装 |
 | `-Force` | 下载失败时不回退到已有安装，直接报错 |
 | `-Proxy <url>` | 下载 Node.js / GitHub 时使用代理 |
+| `-SetEnv KEY=VALUE` | 安装时写入或覆盖 `.env`，可重复；别名 `-Env` |
 
 ## 卸载
 
@@ -143,7 +146,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 `
 
 **端口被占用**
 
-在应用目录的 `.env` 中修改 `PORT`，然后执行 `cloudvm restart`。
+运行 `cloudvm` 进入「环境变量管理 → 基础连接 → 端口 PORT」，或执行 `cloudvm env set PORT=8080`，然后执行 `cloudvm restart`。
 
 **更新提示存在未提交的修改**
 
@@ -156,6 +159,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 `
 ## 相关文档
 
 - 首次连接与凭据配置：[快速开始](Quick-Start)
+- GitHub App 创建与保险库配置：[创建 GitHub App](GitHub-App)
 - 环境变量与数据目录：[配置](Configuration)
 - 安全说明：[安全说明](Security)
 - 常见问题：[常见问题](FAQ)

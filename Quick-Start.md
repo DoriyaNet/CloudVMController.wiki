@@ -2,6 +2,18 @@
 
 Windows 用户可以直接使用 [Windows 一键安装](Windows-Install)，Linux 用户使用 [Linux 一键安装](Linux-Install)；下面是不使用安装脚本的手动步骤。
 
+## 远程服务器部署
+
+如果服务要暴露到公网，建议使用 GitHub App 登录 + 私有仓库保险库模式，不要直接把本地模式开放到公网。完整的表单逐项说明见 [创建 GitHub App](GitHub-App)。
+
+基本流程：
+
+1. 准备独立子域名和 HTTPS 反向代理。
+2. 创建一个有初始提交的私有保险库仓库。
+3. 按 [创建 GitHub App](GitHub-App) 创建 App，只授予 Contents read/write 和 Metadata read-only，并关闭 Webhook。
+4. 安装 App 到保险库仓库，把 App ID、Client ID、Client secret、Private key、slug 和 `SESSION_SECRET` 写入 `.env`。
+5. 设置 `APP_ORIGIN`、`CLOUDVM_ALLOWED_GITHUB_USERS`，重启后在浏览器登录并解锁保险库。
+
 ## 环境要求
 
 - Node.js 20 或更高版本。
